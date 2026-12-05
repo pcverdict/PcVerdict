@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can My PC Run It?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#0f1117;color:#eee}
+main{max-width:1000px;margin:auto;padding:16px}
+h1{text-align:center}
+.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;background:#1a1d27;padding:16px;border-radius:12px}
+label{font-size:13px;color:#aab}
+select,input{width:100%;padding:10px;margin-top:4px;border-radius:8px;border:1px solid #333;background:#0f1117;color:#eee}
+.ad{border:1px dashed #555;color:#777;text-align:center;padding:30px;margin:16px 0;border-radius:8px}
+#games{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:12px}
+.card{background:#1a1d27;padding:14px;border-radius:10px;border-left:5px solid #555}
+.card h3{margin:0 0 8px;font-size:16px}
+.card small{display:block;color:#99a;margin-top:6px}
+.icon{font-size:42px;margin-bottom:6px}.card{text-align:center;transition:transform .15s}.card:hover{transform:translateY(-4px)}
+h1{font-size:clamp(26px,5vw,42px)}
+.tile{position:relative;height:110px;border-radius:12px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px #ffffff30}
+.tile b{font-size:34px;letter-spacing:2px;color:#fff;text-shadow:0 3px 8px #0008}
+.tile svg{position:absolute;right:8px;bottom:8px;width:34px;height:34px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #000a)}
+.card{cursor:pointer}
+#sort{width:auto;margin:10px 0 0}
+dialog{background:#1a1d27;color:#eee;border:1px solid #444;border-radius:14px;width:min(420px,92vw);padding:18px}
+dialog::backdrop{background:#000b}
+dialog table{width:100%;border-collapse:collapse;margin:12px 0}
+dialog td,dialog th{padding:8px 4px;border-bottom:1px solid #333;text-align:left;font-size:14px}
+dialog button{padding:9px 18px;border:0;border-radius:8px;background:#5865f2;color:#fff;cursor:pointer}
+#filters{display:flex;flex-wrap:wrap;gap:8px}
+#filters button{padding:9px 16px;border-radius:99px;border:1px solid #333;background:#1a1d27;color:#eee;cursor:pointer}
+#filters button.on{background:#5865f2;border-color:#5865f2}
+.bar{height:10px;border-radius:9px;background:#262a38;overflow:hidden}
+#fill{height:100%;background:linear-gradient(90deg,#2ecc71,#5865f2);transition:width .3s}
+.tile{overflow:hidden}
+.tile::after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;background:#ffffff18;top:-70px;left:-30px}
+label input[type=search]{margin-bottom:2px}label small{display:block;color:#99a;margin-top:4px}
+.fps{margin-top:6px;font-weight:700;font-size:14px;color:#9ecbff}
+.card{position:relative}
+.star{position:absolute;top:18px;left:22px;z-index:1;width:34px;height:34px;border:0;border-radius:50%;background:#0009;color:#ffd54a;font-size:20px;cursor:pointer}
+.tools{margin-bottom:10px}.tools button{padding:9px 16px;border-radius:8px;border:1px solid #333;background:#1a1d27;color:#eee;cursor:pointer}
+#advisor{background:#1a1d27;padding:12px 16px;border-radius:10px;margin-bottom:12px}#advisor summary{cursor:pointer;font-weight:700}#advisor li{margin:6px 0}#advisor small{color:#99a}
+.great{border-color:#2ecc71}.ok{border-color:#f1c40f}.no{border-color:#e74c3c}
+footer{text-align:center;color:#778;font-size:12px;padding:20px}
+
+/* clean theme */
+:root{color-scheme:dark}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:radial-gradient(900px 600px at 10% -10%,#4f46e555,transparent 70%),radial-gradient(800px 600px at 100% 0,#06b6d433,transparent 70%),#090b12;background-attachment:fixed;min-height:100vh;color:#eef0f8}
+main{max-width:1120px;padding:24px 16px}
+h1{margin:20px 0 4px;letter-spacing:-1px;font-weight:800}
+.sub{text-align:center;color:#9aa3bd;margin:0 0 28px}
+.panel{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;padding:22px;border-radius:20px;background:#ffffff0a;border:1px solid #ffffff17;backdrop-filter:blur(14px);box-shadow:0 20px 50px #0006}
+label{font-weight:600;color:#aab3cc}
+select,input{background:#0d101a;border:1px solid #ffffff1c;border-radius:12px;padding:11px 12px;margin-top:6px}
+select:focus,input:focus,button:focus-visible,.card:focus-visible{outline:2px solid #818cf8;outline-offset:2px}
+.ad{border:1px solid #ffffff12;background:#ffffff05;border-radius:16px;font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:24px}
+.tools button,#filters button{background:#ffffff0c;border-color:#ffffff1a;font-weight:600}
+#filters button:hover,.tools button:hover{background:#ffffff18}
+#filters button.on{background:linear-gradient(135deg,#6366f1,#8b5cf6);border-color:transparent}
+#advisor{background:#ffffff0a;border:1px solid #ffffff17;border-radius:16px}
+#sort{margin-left:6px}
+.bar{height:8px;background:#ffffff12}
+#games{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:20px}
+.card{border:1px solid #ffffff14;border-radius:18px;background:#ffffff09;padding:12px 12px 16px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.card:hover{transform:translateY(-5px);box-shadow:0 18px 35px #0008;border-color:#ffffff38}
+.card.great{border-bottom:3px solid #34d399}.card.ok{border-bottom:3px solid #fbbf24}.card.no{border-bottom:3px solid #f87171}
+.card h3{margin:4px 0 8px}
+.tile{height:128px;border-radius:12px}
+.fps{display:inline-block;margin-top:10px;padding:5px 11px;border-radius:99px;background:#818cf822;color:#c7d2fe;font-size:13px}
+dialog{background:#121626;border-color:#ffffff22;border-radius:20px}
+.size{margin-top:6px;font-size:13px;color:#9aa3bd}
+/* cover-art tiles */
+.tile{height:150px;flex-direction:column;gap:8px;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff55,inset 0 0 0 1px #ffffff22,0 8px 20px #0007}
+.tile::after{content:"";position:absolute;inset:0;width:auto;height:auto;top:0;left:0;border-radius:0;background:linear-gradient(115deg,#ffffff30,transparent 42%);pointer-events:none}
+.tile .scene{position:absolute;inset:0;width:100%;height:100%;right:auto;bottom:auto;stroke:none;filter:none;fill:initial}
+.tile .emblem{position:relative;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:#0000004d;border:2px solid #ffffff8c;box-shadow:0 0 22px #ffffff55}
+.tile .emblem svg{position:static;width:38px;height:38px}
+.tile b{position:relative;font-size:21px;font-weight:900;letter-spacing:4px;padding-left:4px}
+.card:hover .emblem{transform:scale(1.1)}.emblem{transition:transform .2s}
+</style>
+</head>
+<body>
+<main>
+<h1>🎮 Can My PC Run It?</h1>
+<p class="sub">Pick your parts and see which games your PC can handle.</p>
+<div class="panel">
+  <label>Processor (CPU)<select id="cpu"></select></label>
+  <label>Graphics card (GPU)<select id="gpu"></select></label>
+  <label>RAM<select id="ram"></select></label>
+  <label>Screen resolution<select id="res"><option value="1">1080p</option><option value="0.7">1440p</option><option value="0.43">4K</option></select></label>
+  <label>Graphics settings<select id="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high" selected>High</option><option value="ultra">Ultra</option></select></label>
+  <label>Search games<input id="search" placeholder="e.g. GTA"></label>
+</div>
+
+<!-- AD SPOT 1: paste your ad network code inside this div -->
+<div class="ad">Advertisement</div>
+
+<div class="tools"><button id="share">🔗 Copy my PC link</button> <span id="shared"></span></div>
+<details id="advisor"><summary>🔧 Upgrade advisor</summary><div id="advice"></div></details>
+<div id="filters">
+  <button data-f="all" class="on">All</button><button data-f="great">✅ Runs great</button><button data-f="ok">⚠️ Runs on low</button><button data-f="no">❌ Can't run</button><button data-f="fav">⭐ Favorites</button>
+</div>
+<label>Sort by <select id="sort"><option value="">Popular</option><option value="az">Name A-Z</option><option value="easy">Easiest to run</option><option value="hard">Hardest to run</option><option value="small">Smallest download</option><option value="big">Biggest download</option></select></label>
+<p id="summary"></p>
+<div class="bar"><div id="fill"></div></div>
+<div id="games"></div>
+
+<!-- AD SPOT 2 -->
+<div class="ad">Advertisement</div>
+<footer>Results and FPS numbers are rough estimates. Check the official store page before buying a game.</footer>
+<dialog id="info"><div id="body"></div><button onclick="this.closest('dialog').close()">Close</button></dialog>
+</main>
+<script>
+// name:score (higher = faster). Add your own parts here.
+const CPUS="Core 2 Duo:15,i3-2100:25,i5-2400:35,i5-4460:40,Ryzen 3 1200:42,i7-4770:50,Ryzen 5 1600:55,i3-10100:60,i5-8400:62,Ryzen 5 3600:72,i5-10400:74,Ryzen 5 5600:92,i5-12400:95,Ryzen 7 5800X3D:110,i7-13700K:130,Ryzen 7 7800X3D:145,Pentium G4560:32,Athlon 3000G:30,FX-6300:30,FX-8350:36,i3-4130:32,i3-6100:38,i3-8100:46,i3-9100F:50,i3-12100F:82,i3-13100F:85,i5-3470:37,i5-6500:44,i5-7400:46,i5-9400F:62,i5-11400F:80,i5-13400F:105,i5-13600K:122,i5-14600K:126,i7-2600:42,i7-6700:55,i7-7700:58,i7-8700:70,i7-9700K:76,i7-10700K:85,i7-11700K:92,i7-12700K:115,i7-14700K:138,i9-9900K:82,i9-12900K:122,i9-13900K:140,i9-14900K:142,Core Ultra 5 245K:125,Core Ultra 7 265K:135,Core Ultra 9 285K:142,Ryzen 3 3200G:45,Ryzen 3 3100:58,Ryzen 5 2600:60,Ryzen 5 4500:62,Ryzen 5 5500:80,Ryzen 5 5600G:82,Ryzen 7 2700X:66,Ryzen 7 3700X:76,Ryzen 7 5700X:96,Ryzen 9 5900X:105,Ryzen 5 7600:112,Ryzen 7 7700X:122,Ryzen 9 7950X:135,Ryzen 5 9600X:122,Ryzen 7 9700X:130,Ryzen 7 9800X3D:165,Celeron G5905:30,Pentium G6400:36,i3-7100:39,i3-14100F:88,i5-4590:41,i5-8600K:68,i5-9600K:70,i5-10600K:82,i5-11600K:90,i5-12600K:110,i7-3770:43,i7-4790K:55,i7-6700K:60,i7-7700K:64,Ryzen 3 2200G:40,Ryzen 5 1500X:48,Ryzen 5 3400G:50,Ryzen 5 7500F:108,Ryzen 5 8600G:105,Ryzen 7 1700:58,Ryzen 9 3900X:80,Ryzen 9 7900X:128,Ryzen 9 9950X3D:162,Laptop i5-8250U:40,Laptop i5-1135G7:55,Laptop i5-1235U:68,Laptop i7-12700H:100,Laptop i7-13700H:108,Laptop Ryzen 5 5500U:60,Laptop Ryzen 5 5600H:75,Laptop Ryzen 7 5800H:85,Laptop Ryzen 7 7840HS:105,i3-530:18,i3-540:19,i3-2120:26,i3-3220:29,i3-4150:33,i3-4170:34,i3-4330:35,i3-6300:40,i3-7350K:44,i3-8350K:52,i3-9100:49,i3-10105:62,i3-10300:63,i3-12100:81,i3-13100:84,i3-14100:87,i5-650:20,i5-750:24,i5-760:26,i5-2300:31,i5-2500K:37,i5-3450:36,i5-3570K:41,i5-4430:39,i5-4570:41,i5-4670K:45,i5-4690K:46,i5-5675C:47,i5-6400:40,i5-6600K:50,i5-7500:48,i5-7600K:53,i5-8500:58,i5-9500:60,i5-10400F:74,i5-10500:76,i5-11500:84,i5-12500:97,i5-12600:100,i5-13500:112,i5-14400F:106,i5-14500:115,i7-860:28,i7-920:28,i7-950:30,i7-2700K:44,i7-3770K:47,i7-4770K:52,i7-4790:53,i7-5820K:55,i7-6800K:58,i7-7800X:64,i7-8700K:74,i7-9700:72,i7-10700:80,i7-11700:88,i7-12700:110,i7-13700:126,i7-14700:134,i9-9900KS:86,i9-10850K:92,i9-10900K:96,i9-11900K:96,i9-12900KS:126,i9-13900KS:145,i9-14900KS:147,Core Ultra 5 225F:108,Core Ultra 7 265F:130,Core Ultra 9 285:135,Pentium G3258:22,Pentium G4400:26,Pentium G4600:34,Pentium G5400:35,Pentium G7400:48,Celeron G1840:17,Celeron G3900:22,Celeron G4900:26,Celeron G6900:40,Celeron N4020:10,Celeron N5105:22,Intel N95:28,Intel N100:30,Intel N200:32,Core 2 Quad Q6600:16,Core 2 Quad Q9550:19,Athlon II X4 640:14,Athlon X4 860K:24,Athlon 200GE:26,Athlon 220GE:28,Phenom II X4 955:17,Phenom II X6 1090T:22,FX-4100:19,FX-4300:22,FX-6100:24,FX-6350:33,FX-8120:27,FX-8320:33,FX-8370:36,FX-9590:40,Ryzen 3 1300X:45,Ryzen 3 2300X:50,Ryzen 3 3300X:65,Ryzen 3 4100:55,Ryzen 3 5300G:70,Ryzen 5 1400:45,Ryzen 5 1600X:57,Ryzen 5 2400G:48,Ryzen 5 2600X:63,Ryzen 5 3500X:64,Ryzen 5 3600X:74,Ryzen 5 3600XT:75,Ryzen 5 4600G:65,Ryzen 5 5600X:94,Ryzen 5 5600X3D:96,Ryzen 5 5700:80,Ryzen 5 7600X:116,Ryzen 5 7600X3D:125,Ryzen 5 8400F:100,Ryzen 5 8500G:92,Ryzen 5 9600:118,Ryzen 7 1700X:61,Ryzen 7 1800X:63,Ryzen 7 2700:63,Ryzen 7 3800X:78,Ryzen 7 5700G:86,Ryzen 7 5700X3D:100,Ryzen 7 5800X:98,Ryzen 7 7700:118,Ryzen 7 7800X:118,Ryzen 7 8700F:108,Ryzen 7 8700G:108,Ryzen 9 3950X:84,Ryzen 9 5950X:108,Ryzen 9 7900:122,Ryzen 9 7900X3D:135,Ryzen 9 7950X3D:148,Ryzen 9 9900X:132,Ryzen 9 9900X3D:150,Ryzen 9 9950X:140,Threadripper 1950X:62,Threadripper 2950X:68,Threadripper 3960X:85,Threadripper 5975WX:95,Threadripper 7970X:125,Laptop i3-7020U:22,Laptop i3-8130U:30,Laptop i3-1005G1:38,Laptop i3-1115G4:48,Laptop i3-1215U:60,Laptop i5-7200U:30,Laptop i5-8300H:45,Laptop i5-9300H:50,Laptop i5-10210U:45,Laptop i5-10300H:55,Laptop i5-11400H:72,Laptop i5-12450H:80,Laptop i5-12500H:92,Laptop i5-13420H:85,Laptop i5-13500H:98,Laptop i7-7700HQ:48,Laptop i7-8550U:45,Laptop i7-8750H:60,Laptop i7-9750H:65,Laptop i7-10750H:70,Laptop i7-11800H:88,Laptop i7-1165G7:58,Laptop i7-1260P:82,Laptop i7-13620H:100,Laptop i7-13700HX:118,Laptop i7-14700HX:122,Laptop Ryzen 3 3200U:22,Laptop Ryzen 3 5300U:48,Laptop Ryzen 3 7320U:48,Laptop Ryzen 5 3500U:34,Laptop Ryzen 5 4500U:52,Laptop Ryzen 5 4600H:65,Laptop Ryzen 5 5600U:66,Laptop Ryzen 5 6600H:80,Laptop Ryzen 5 7535HS:80,Laptop Ryzen 5 7640HS:100,Laptop Ryzen 7 3750H:40,Laptop Ryzen 7 4800H:72,Laptop Ryzen 7 5700U:68,Laptop Ryzen 7 6800H:85,Laptop Ryzen 7 7735HS:85,Laptop Ryzen 7 8845HS:106,Laptop Ryzen 7 7745HX:118";
+const GPUS="GT 710:3,Intel HD/UHD (built-in):5,Intel Iris Xe:15,Vega 8:12,GT 1030:13,GTX 750 Ti:19,GTX 960:28,GTX 1050 Ti:30,GTX 1650:39,GTX 970:42,RX 580:49,GTX 1060 6GB:50,GTX 1660 Super:63,RTX 3050:66,RTX 2060:76,RX 6600:86,RTX 3060:92,RTX 4060:105,RTX 3070:130,RTX 4070:170,RTX 4080:260,RTX 4090:330,GT 730:4,GTX 650:9,GTX 660:17,GTX 750:15,GTX 760:21,GTX 950:21,GTX 1050:23,GTX 1060 3GB:45,GTX 1070:62,GTX 1080:76,GTX 1080 Ti:96,GTX 980:50,GTX 1650 Super:49,GTX 1660:54,GTX 1660 Ti:61,RTX 2070:90,RTX 2080:105,RTX 2080 Ti:130,RTX 3060 Ti:115,RTX 3080:175,RTX 3090:195,RTX 4060 Ti:125,RTX 4070 Super:200,RTX 4070 Ti:215,RTX 5060:125,RTX 5060 Ti:150,RTX 5070:200,RTX 5070 Ti:260,RTX 5080:295,RTX 5090:420,R7 240:5,RX 550:12,RX 560:20,RX 570:42,RX 590:53,RX 5500 XT:49,RX 5600 XT:74,RX 5700 XT:90,RX 6400:30,RX 6500 XT:40,RX 6600 XT:96,RX 6700 XT:120,RX 6800 XT:180,RX 6900 XT:195,RX 7600:90,RX 7700 XT:140,RX 7800 XT:175,RX 7900 XT:230,RX 7900 XTX:265,RX 9060 XT:150,RX 9070:220,RX 9070 XT:250,Arc A380:30,Arc A750:80,Arc B580:105,Radeon 680M (built-in):22,Radeon 780M (built-in):27,GT 1010:8,GTX 560 Ti:13,GTX 670:20,GTX 770:25,GTX 780:30,GTX 780 Ti:36,GTX 1070 Ti:70,RTX 2060 Super:88,RTX 2070 Super:105,RTX 2080 Super:115,RTX 3070 Ti:140,RTX 3080 Ti:190,RTX 3090 Ti:210,RTX 4070 Ti Super:235,RTX 4080 Super:268,RTX 5050:90,R9 270X:17,R9 290:35,RX 460:15,RX 470:40,RX 480:48,RX Vega 56:63,RX Vega 64:70,RX 5700:80,RX 6650 XT:100,RX 6750 XT:130,RX 6800:155,RX 7600 XT:100,RX 9060:120,Arc A770:90,Arc B570:90,Laptop MX150:11,Laptop MX450:18,Laptop GTX 1650:34,Laptop RTX 3050:50,Laptop RTX 3060:80,Laptop RTX 3070:100,Laptop RTX 4050:75,Laptop RTX 4060:95,Laptop RTX 4070:105,Laptop RTX 4080:170,Laptop RTX 4090:200,GT 210:1,GT 430:3,GT 440:3,GT 610:2,GT 630:3,GT 640:5,GT 740:6,GT 1010 DDR4:5,GTS 250:5,GTS 450:7,GTX 260:7,GTX 280:8,GTX 460:9,GTX 470:11,GTX 480:13,GTX 550 Ti:8,GTX 560:11,GTX 570:14,GTX 580:15,GTX 590:20,GTX 645:9,GTX 650 Ti:11,GTX 660 Ti:19,GTX 680:22,GTX 690:33,GTX 745:9,GTX 760 Ti:22,GTX 980 Ti:64,GTX 1630:22,GTX 1650 GDDR6:43,GTX Titan:34,GTX Titan X:66,RTX 2060 12GB:80,RTX 3050 6GB:48,RTX 3060 8GB:80,RTX 4060 Ti 16GB:126,RTX 5060 Ti 16GB:152,RTX Titan:135,Laptop GTX 950M:11,Laptop GTX 960M:14,Laptop GTX 1050:21,Laptop GTX 1050 Ti:27,Laptop GTX 1060:45,Laptop GTX 1070:58,Laptop GTX 1080:70,Laptop GTX 1660 Ti:54,Laptop RTX 2050:40,Laptop RTX 2060:65,Laptop RTX 2070:75,Laptop RTX 2080:90,Laptop RTX 3050 Ti:55,Laptop RTX 3070 Ti:110,Laptop RTX 3080:120,Laptop RTX 3080 Ti:135,Laptop RTX 5050:90,Laptop RTX 5060:105,Laptop RTX 5070:115,Laptop RTX 5070 Ti:145,Laptop RTX 5080:190,Laptop RTX 5090:220,GeForce MX130:8,GeForce MX250:11,GeForce MX330:12,GeForce MX350:15,GeForce MX550:22,Radeon HD 5450:1,Radeon HD 5770:7,Radeon HD 5870:11,Radeon HD 6450:2,Radeon HD 6670:5,Radeon HD 6850:9,Radeon HD 6950:13,Radeon HD 7750:9,Radeon HD 7770:11,Radeon HD 7850:17,Radeon HD 7870:20,Radeon HD 7950:25,Radeon HD 7970:28,R5 230:2,R5 M330:5,R7 250:6,R7 260X:11,R7 265:16,R7 370:18,R9 270:16,R9 280:26,R9 280X:29,R9 285:28,R9 290X:39,R9 380:30,R9 380X:33,R9 390:44,R9 390X:47,R9 Fury:52,R9 Fury X:57,R9 Nano:52,RX 460 2GB:14,RX 480 4GB:45,RX 550X:13,RX 560X:21,RX 570 4GB:40,RX 580 2048SP:43,RX 640:13,RX 5300:35,RX 5500:46,RX 5600:68,RX 6300:18,RX 6600M:80,RX 6700:105,RX 6800M:125,RX 6950 XT:205,RX 7400:55,RX 7650 GRE:95,RX 7900 GRE:195,RX 9060 XT 16GB:152,Radeon VII:95,Radeon R5 (built-in):3,Radeon Vega 3 (built-in):6,Radeon Vega 7 (built-in):11,Radeon 610M (built-in):7,Radeon 660M (built-in):15,Radeon 740M (built-in):17,Radeon 760M (built-in):23,Radeon 880M (built-in):29,Radeon 890M (built-in):33,Intel HD 3000 (built-in):1,Intel HD 4000 (built-in):2,Intel HD 520 (built-in):4,Intel HD 530 (built-in):5,Intel UHD 600 (built-in):3,Intel UHD 620 (built-in):5,Intel UHD 630 (built-in):6,Intel UHD 730 (built-in):7,Intel UHD 770 (built-in):8,Intel Arc 130V (built-in):26,Intel Arc 140V (built-in):30,Arc A310:22,Arc A350M:28,Arc A370M:34,Arc A530M:45,Arc A550M:55,Arc A580:70,Arc A730M:65,Arc A770M:75";
+
+// name | min CPU,GPU,RAM | recommended CPU,GPU,RAM   (add more games the same way)
+const GAMES=`GTA V|35,14,8|50,28,8
+Red Dead Redemption 2|40,28,8|55,50,12
+Cyberpunk 2077|62,50,12|92,86,16
+Elden Ring|60,42,12|62,50,16
+The Witcher 3|35,28,6|55,50,8
+Minecraft Java|25,5,4|50,19,8
+Fortnite|40,12,8|62,42,16
+Valorant|15,5,4|40,13,8
+Counter-Strike 2|42,28,8|74,63,16
+League of Legends|15,5,4|35,19,8
+Dota 2|25,12,4|40,28,8
+Roblox|15,5,4|35,13,8
+Apex Legends|35,19,6|60,42,8
+Overwatch 2|35,19,6|55,42,8
+Rocket League|25,13,4|40,30,8
+Among Us|15,3,2|25,5,4
+Fall Guys|35,19,8|50,30,8
+Terraria|15,3,4|25,5,8
+Stardew Valley|15,3,2|25,5,4
+Hollow Knight|15,5,4|25,19,8
+Hades|15,5,4|35,13,8
+Rust|40,30,10|72,63,16
+ARK Survival Ascended|74,63,16|95,105,32
+PUBG|40,30,8|62,50,16
+Rainbow Six Siege|25,13,6|50,30,8
+Warframe|15,13,4|50,42,8
+Destiny 2|35,28,6|50,42,8
+Call of Duty: Black Ops 6|55,42,8|74,92,16
+Battlefield 6|72,76,16|95,105,16
+Forza Horizon 5|40,30,8|62,50,16
+Need for Speed Heat|40,28,8|50,50,16
+Assetto Corsa|25,13,2|50,42,8
+BeamNG.drive|40,19,8|74,63,16
+Euro Truck Simulator 2|25,13,4|40,30,8
+The Sims 4|15,5,4|35,19,8
+Cities: Skylines II|62,42,8|95,86,16
+Hogwarts Legacy|55,42,16|74,76,16
+God of War|40,28,8|62,50,8
+God of War Ragnarok|50,42,8|62,63,16
+Marvel's Spider-Man Remastered|40,28,8|62,50,16
+The Last of Us Part I|62,50,16|92,86,16
+Horizon Zero Dawn|40,28,8|60,50,16
+Resident Evil 4 Remake|55,42,8|72,76,16
+Resident Evil Village|40,30,8|62,50,16
+Baldur's Gate 3|50,30,8|72,76,16
+Starfield|62,63,16|74,86,16
+Fallout 4|35,19,8|50,42,8
+Skyrim Special Edition|35,19,8|40,42,8
+Dark Souls III|35,19,4|50,42,8
+Sekiro|35,28,4|50,50,8
+Lies of P|50,42,8|62,50,16
+Black Myth: Wukong|62,50,16|74,92,16
+Monster Hunter Wilds|74,63,16|95,92,16
+Palworld|50,30,8|72,76,16
+Valheim|35,28,8|50,50,16
+Phasmophobia|50,42,8|72,76,16
+Lethal Company|40,30,8|50,50,8
+Sea of Thieves|40,19,4|60,50,8
+No Man's Sky|35,30,8|50,50,8
+Assassin's Creed Valhalla|40,30,8|62,50,8
+Cuphead|15,4,2|25,12,4
+Celeste|15,4,2|25,12,4
+Undertale|15,4,2|25,12,4
+Geometry Dash|15,4,2|25,12,4
+Portal|15,4,2|25,12,4
+Half-Life 2|15,4,2|25,12,4
+Left 4 Dead 2|15,4,2|25,12,4
+Plants vs. Zombies|15,4,2|25,12,4
+Vampire Survivors|15,4,2|25,12,4
+Balatro|15,4,2|25,12,4
+Slay the Spire|15,4,2|25,12,4
+FTL|15,4,2|25,12,4
+The Binding of Isaac: Rebirth|15,4,2|25,12,4
+Counter-Strike 1.6|15,4,2|25,12,4
+Papers, Please|15,4,2|25,12,4
+Into the Breach|15,4,2|25,12,4
+Portal 2|25,12,4|40,28,8
+Team Fortress 2|25,12,4|40,28,8
+Garry's Mod|25,12,4|40,28,8
+GTA San Andreas|25,12,4|40,28,8
+GTA IV|25,12,4|40,28,8
+BioShock Infinite|25,12,4|40,28,8
+Mass Effect 2|25,12,4|40,28,8
+Borderlands 2|25,12,4|40,28,8
+Dead Cells|25,12,4|40,28,8
+Don't Starve Together|25,12,4|40,28,8
+Cult of the Lamb|25,12,4|40,28,8
+osu!|25,12,4|40,28,8
+Brawlhalla|25,12,4|40,28,8
+World of Tanks|25,12,4|40,28,8
+RimWorld|25,12,4|40,28,8
+Factorio|25,12,4|40,28,8
+Subnautica|25,12,4|40,28,8
+Civilization V|25,12,4|40,28,8
+Goat Simulator|25,12,4|40,28,8
+Dying Light|35,19,8|50,42,8
+Far Cry 4|35,19,8|50,42,8
+Tomb Raider (2013)|35,19,8|50,42,8
+Metal Gear Solid V|35,19,8|50,42,8
+Mad Max|35,19,8|50,42,8
+Batman: Arkham Knight|35,19,8|50,42,8
+Dark Souls II|35,19,8|50,42,8
+DOOM (2016)|35,19,8|50,42,8
+Titanfall 2|35,19,8|50,42,8
+Paladins|35,19,8|50,42,8
+Genshin Impact|35,19,8|50,42,8
+Satisfactory|35,19,8|50,42,8
+The Forest|35,19,8|50,42,8
+Raft|35,19,8|50,42,8
+7 Days to Die|35,19,8|50,42,8
+Project Zomboid|35,19,8|50,42,8
+Civilization VI|35,19,8|50,42,8
+It Takes Two|35,19,8|50,42,8
+Unturned|35,19,8|50,42,8
+Mafia: Definitive Edition|40,30,8|62,50,16
+Far Cry 5|40,30,8|62,50,16
+Assassin's Creed Odyssey|40,30,8|62,50,16
+Shadow of the Tomb Raider|40,30,8|62,50,16
+Control|40,30,8|62,50,16
+Death Stranding|40,30,8|62,50,16
+Devil May Cry 5|40,30,8|62,50,16
+Resident Evil 2 Remake|40,30,8|62,50,16
+Monster Hunter: World|40,30,8|62,50,16
+Sons of the Forest|40,30,8|62,50,16
+Marvel Rivals|40,30,8|62,50,16
+The Finals|40,30,8|62,50,16
+Deep Rock Galactic|40,30,8|62,50,16
+Mortal Kombat 11|40,30,8|62,50,16
+Tekken 7|40,30,8|62,50,16
+Hunt: Showdown|40,30,8|62,50,16
+Escape from Tarkov|40,30,8|62,50,16
+DOOM Eternal|40,30,8|62,50,16
+Dead by Daylight|40,30,8|62,50,16
+Star Wars Jedi: Survivor|55,42,12|72,76,16
+Dead Space Remake|55,42,12|72,76,16
+Armored Core VI|55,42,12|72,76,16
+Tekken 8|55,42,12|72,76,16
+Street Fighter 6|55,42,12|72,76,16
+Helldivers 2|55,42,12|72,76,16
+Diablo IV|55,42,12|72,76,16
+Ghost of Tsushima|55,42,12|72,76,16
+EA Sports FC 25|55,42,12|72,76,16
+Forza Motorsport|55,42,12|72,76,16
+Hell Let Loose|55,42,12|72,76,16
+Ready or Not|55,42,12|72,76,16
+Squad|55,42,12|72,76,16
+Enshrouded|55,42,12|72,76,16
+Silent Hill 2 Remake|55,42,12|72,76,16
+Alan Wake 2|62,60,16|92,92,16
+Kingdom Come: Deliverance II|62,60,16|92,92,16
+S.T.A.L.K.E.R. 2|62,60,16|92,92,16
+Indiana Jones and the Great Circle|62,60,16|92,92,16
+Dragon's Dogma 2|62,60,16|92,92,16
+Avowed|62,60,16|92,92,16
+Clair Obscur: Expedition 33|62,60,16|92,92,16
+Oblivion Remastered|62,60,16|92,92,16
+Remnant II|62,60,16|92,92,16
+Microsoft Flight Simulator 2024|62,60,16|92,92,16
+Star Citizen|74,76,16|95,120,32
+Assassin's Creed Shadows|74,76,16|95,120,32
+DOOM: The Dark Ages|74,76,16|95,120,32
+Borderlands 4|74,76,16|95,120,32
+GTA III|15,4,2|25,12,4
+GTA Vice City|15,4,2|25,12,4
+Half-Life|15,4,2|25,12,4
+Doom (1993)|15,4,2|25,12,4
+Quake|15,4,2|25,12,4
+Age of Empires II|15,4,2|25,12,4
+StarCraft|15,4,2|25,12,4
+Warcraft III|15,4,2|25,12,4
+Diablo II|15,4,2|25,12,4
+Fallout: New Vegas|15,4,2|25,12,4
+Max Payne|15,4,2|25,12,4
+Hotline Miami|15,4,2|25,12,4
+Super Meat Boy|15,4,2|25,12,4
+Limbo|15,4,2|25,12,4
+Inside|15,4,2|25,12,4
+Shovel Knight|15,4,2|25,12,4
+Enter the Gungeon|15,4,2|25,12,4
+Left 4 Dead|25,12,4|40,28,8
+Killing Floor|25,12,4|40,28,8
+Mirror's Edge|25,12,4|40,28,8
+Dead Space (2008)|25,12,4|40,28,8
+Dead Space 2|25,12,4|40,28,8
+BioShock|25,12,4|40,28,8
+BioShock 2|25,12,4|40,28,8
+Mass Effect|25,12,4|40,28,8
+Mass Effect 3|25,12,4|40,28,8
+Dragon Age: Origins|25,12,4|40,28,8
+Fallout 3|25,12,4|40,28,8
+Oblivion (2006)|25,12,4|40,28,8
+Skyrim (2011)|25,12,4|40,28,8
+Batman: Arkham Asylum|25,12,4|40,28,8
+Batman: Arkham City|25,12,4|40,28,8
+Assassin's Creed II|25,12,4|40,28,8
+Assassin's Creed IV: Black Flag|25,12,4|40,28,8
+Far Cry 3|25,12,4|40,28,8
+Just Cause 2|25,12,4|40,28,8
+Saints Row: The Third|25,12,4|40,28,8
+Sleeping Dogs|25,12,4|40,28,8
+L.A. Noire|25,12,4|40,28,8
+Borderlands: The Pre-Sequel|25,12,4|40,28,8
+Torchlight II|25,12,4|40,28,8
+Path of Exile|25,12,4|40,28,8
+Guild Wars 2|25,12,4|40,28,8
+World of Warcraft|25,12,4|40,28,8
+Hearthstone|25,12,4|40,28,8
+Heroes of the Storm|25,12,4|40,28,8
+StarCraft II|25,12,4|40,28,8
+Company of Heroes|25,12,4|40,28,8
+XCOM: Enemy Unknown|25,12,4|40,28,8
+XCOM 2|25,12,4|40,28,8
+Cities: Skylines|25,12,4|40,28,8
+Planet Coaster|25,12,4|40,28,8
+Prison Architect|25,12,4|40,28,8
+Oxygen Not Included|25,12,4|40,28,8
+Slime Rancher|25,12,4|40,28,8
+A Short Hike|25,12,4|40,28,8
+Ori and the Blind Forest|25,12,4|40,28,8
+Little Nightmares|25,12,4|40,28,8
+Hollow Knight: Silksong|25,12,4|40,28,8
+Tunic|25,12,4|40,28,8
+Sea of Stars|25,12,4|40,28,8
+Outlast|25,12,4|40,28,8
+Amnesia: The Dark Descent|25,12,4|40,28,8
+SCP: Secret Laboratory|25,12,4|40,28,8
+Muck|25,12,4|40,28,8
+Totally Accurate Battle Simulator|25,12,4|40,28,8
+Human: Fall Flat|25,12,4|40,28,8
+Gang Beasts|25,12,4|40,28,8
+Overcooked 2|25,12,4|40,28,8
+Cooking Simulator|25,12,4|40,28,8
+PowerWash Simulator|25,12,4|40,28,8
+Farming Simulator 19|25,12,4|40,28,8
+Trackmania|25,12,4|40,28,8
+War Thunder|25,12,4|40,28,8
+World of Warships|25,12,4|40,28,8
+CrossFire|25,12,4|40,28,8
+Krunker|25,12,4|40,28,8
+Watch Dogs|35,19,8|50,42,8
+Far Cry Primal|35,19,8|50,42,8
+Just Cause 3|35,19,8|50,42,8
+Dishonored|35,19,8|50,42,8
+Dishonored 2|35,19,8|50,42,8
+Prey|35,19,8|50,42,8
+Wolfenstein: The New Order|35,19,8|50,42,8
+Alien: Isolation|35,19,8|50,42,8
+The Evil Within|35,19,8|50,42,8
+Resident Evil 7|35,19,8|50,42,8
+Middle-earth: Shadow of Mordor|35,19,8|50,42,8
+Dragon Age: Inquisition|35,19,8|50,42,8
+Mass Effect: Andromeda|35,19,8|50,42,8
+Nier: Automata|35,19,8|50,42,8
+Metro 2033 Redux|35,19,8|50,42,8
+Metro: Last Light Redux|35,19,8|50,42,8
+Ryse: Son of Rome|35,19,8|50,42,8
+Saints Row IV|35,19,8|50,42,8
+Mafia III|35,19,8|50,42,8
+Hitman (2016)|35,19,8|50,42,8
+Rise of the Tomb Raider|35,19,8|50,42,8
+Dragon Ball FighterZ|35,19,8|50,42,8
+Dragon Ball Xenoverse 2|35,19,8|50,42,8
+Naruto Storm 4|35,19,8|50,42,8
+Persona 5 Royal|35,19,8|50,42,8
+Persona 3 Reload|35,19,8|50,42,8
+Yakuza 0|35,19,8|50,42,8
+Ori and the Will of the Wisps|35,19,8|50,42,8
+Hi-Fi Rush|35,19,8|50,42,8
+Cuisine Royale|35,19,8|50,42,8
+SMITE|35,19,8|50,42,8
+Splitgate|35,19,8|50,42,8
+Dying Light: The Following|35,19,8|50,42,8
+Grounded|35,19,8|50,42,8
+V Rising|35,19,8|50,42,8
+Core Keeper|35,19,8|50,42,8
+Don't Starve|35,19,8|50,42,8
+Stranded Deep|35,19,8|50,42,8
+Green Hell|35,19,8|50,42,8
+The Long Dark|35,19,8|50,42,8
+Conan Exiles|35,19,8|50,42,8
+DayZ|35,19,8|50,42,8
+Arma 3|35,19,8|50,42,8
+Insurgency: Sandstorm|35,19,8|50,42,8
+Chivalry 2|35,19,8|50,42,8
+Mordhau|35,19,8|50,42,8
+For Honor|35,19,8|50,42,8
+Elite Dangerous|35,19,8|50,42,8
+Kerbal Space Program|35,19,8|50,42,8
+Space Engineers|35,19,8|50,42,8
+Stellaris|35,19,8|50,42,8
+Crusader Kings III|35,19,8|50,42,8
+Europa Universalis IV|35,19,8|50,42,8
+Hearts of Iron IV|35,19,8|50,42,8
+Total War: Rome II|35,19,8|50,42,8
+Age of Empires IV|35,19,8|50,42,8
+Frostpunk|35,19,8|50,42,8
+Anno 1800|35,19,8|50,42,8
+Two Point Hospital|35,19,8|50,42,8
+Planet Zoo|35,19,8|50,42,8
+Watch Dogs 2|40,30,8|62,50,16
+Far Cry New Dawn|40,30,8|62,50,16
+Far Cry 6|40,30,8|62,50,16
+Assassin's Creed Origins|40,30,8|62,50,16
+Assassin's Creed Mirage|40,30,8|62,50,16
+Hitman 3|40,30,8|62,50,16
+Metro Exodus|40,30,8|62,50,16
+Resident Evil 3 Remake|40,30,8|62,50,16
+The Evil Within 2|40,30,8|62,50,16
+Mafia II Definitive Edition|40,30,8|62,50,16
+Just Cause 4|40,30,8|62,50,16
+Ghost Recon Wildlands|40,30,8|62,50,16
+Ghost Recon Breakpoint|40,30,8|62,50,16
+The Division|40,30,8|62,50,16
+The Division 2|40,30,8|62,50,16
+Anthem|40,30,8|62,50,16
+Back 4 Blood|40,30,8|62,50,16
+World War Z|40,30,8|62,50,16
+Payday 3|40,30,8|62,50,16
+Payday 2|40,30,8|62,50,16
+Killing Floor 2|40,30,8|62,50,16
+Halo: The Master Chief Collection|40,30,8|62,50,16
+Halo Infinite|40,30,8|62,50,16
+Gears 5|40,30,8|62,50,16
+Quantum Break|40,30,8|62,50,16
+Days Gone|40,30,8|62,50,16
+Uncharted: Legacy of Thieves|40,30,8|62,50,16
+Marvel's Spider-Man: Miles Morales|40,30,8|62,50,16
+Stray|40,30,8|62,50,16
+Kena: Bridge of Spirits|40,30,8|62,50,16
+Code Vein|40,30,8|62,50,16
+Nioh 2|40,30,8|62,50,16
+Final Fantasy XV|40,30,8|62,50,16
+Final Fantasy VII Remake|40,30,8|62,50,16
+Dynasty Warriors 9|40,30,8|62,50,16
+Dragon Ball Z: Kakarot|40,30,8|62,50,16
+Tales of Arise|40,30,8|62,50,16
+Scarlet Nexus|40,30,8|62,50,16
+F1 22|40,30,8|62,50,16
+Dirt Rally 2.0|40,30,8|62,50,16
+The Crew 2|40,30,8|62,50,16
+WWE 2K23|40,30,8|62,50,16
+NBA 2K23|40,30,8|62,50,16
+Dead Island 2|55,42,12|72,76,16
+Atomic Heart|55,42,12|72,76,16
+Lords of the Fallen|55,42,12|72,76,16
+Wo Long: Fallen Dynasty|55,42,12|72,76,16
+Rise of the Ronin|55,42,12|72,76,16
+Final Fantasy XVI|55,42,12|72,76,16
+Forspoken|55,42,12|72,76,16
+A Plague Tale: Requiem|55,42,12|72,76,16
+Callisto Protocol|55,42,12|72,76,16
+Suicide Squad: Kill the Justice League|55,42,12|72,76,16
+Star Wars Outlaws|55,42,12|72,76,16
+Warhammer 40,000: Space Marine 2|55,42,12|72,76,16
+Delta Force|55,42,12|72,76,16
+Once Human|55,42,12|72,76,16
+The First Descendant|55,42,12|72,76,16
+Throne and Liberty|55,42,12|72,76,16
+Path of Exile 2|55,42,12|72,76,16
+ARC Raiders|55,42,12|72,76,16
+Marvel's Spider-Man 2|55,42,12|72,76,16
+Until Dawn|55,42,12|72,76,16
+Starbound|15,4,2|25,12,4
+Fallout|15,4,2|25,12,4
+Fallout 2|15,4,2|25,12,4
+Heroes of Might and Magic III|15,4,2|25,12,4
+Command & Conquer: Red Alert 2|15,4,2|25,12,4
+Age of Mythology|15,4,2|25,12,4
+Rayman Origins|15,4,2|25,12,4
+Rayman Legends|15,4,2|25,12,4
+Braid|15,4,2|25,12,4
+Fez|15,4,2|25,12,4
+Hyper Light Drifter|15,4,2|25,12,4
+Axiom Verge|15,4,2|25,12,4
+Owlboy|15,4,2|25,12,4
+Iconoclasts|15,4,2|25,12,4
+Salt and Sanctuary|15,4,2|25,12,4
+Blasphemous|15,4,2|25,12,4
+Nuclear Throne|15,4,2|25,12,4
+Downwell|15,4,2|25,12,4
+Crypt of the NecroDancer|15,4,2|25,12,4
+Rogue Legacy|15,4,2|25,12,4
+OneShot|15,4,2|25,12,4
+Omori|15,4,2|25,12,4
+LISA: The Painful|15,4,2|25,12,4
+Hypnospace Outlaw|15,4,2|25,12,4
+Unpacking|15,4,2|25,12,4
+Counter-Strike: Source|25,12,4|40,28,8
+Black Mesa|25,12,4|40,28,8
+Crysis|25,12,4|40,28,8
+Spec Ops: The Line|25,12,4|40,28,8
+Medal of Honor (2010)|25,12,4|40,28,8
+Call of Duty 4: Modern Warfare|25,12,4|40,28,8
+Call of Duty: Black Ops II|25,12,4|40,28,8
+Battlefield 3|25,12,4|40,28,8
+Hitman: Absolution|25,12,4|40,28,8
+Deus Ex: Human Revolution|25,12,4|40,28,8
+Dragon's Dogma: Dark Arisen|25,12,4|40,28,8
+Dark Souls Remastered|25,12,4|40,28,8
+Burnout Paradise Remastered|25,12,4|40,28,8
+FlatOut 2|25,12,4|40,28,8
+Wreckfest|25,12,4|40,28,8
+Need for Speed: Most Wanted (2012)|25,12,4|40,28,8
+Saints Row 2|25,12,4|40,28,8
+Mafia II|25,12,4|40,28,8
+Red Faction: Guerrilla|25,12,4|40,28,8
+Prototype|25,12,4|40,28,8
+Transformers: Fall of Cybertron|25,12,4|40,28,8
+The Walking Dead|25,12,4|40,28,8
+Life is Strange|25,12,4|40,28,8
+The Wolf Among Us|25,12,4|40,28,8
+Firewatch|25,12,4|40,28,8
+What Remains of Edith Finch|25,12,4|40,28,8
+Journey|25,12,4|40,28,8
+ABZU|25,12,4|40,28,8
+Gris|25,12,4|40,28,8
+Darkest Dungeon II|25,12,4|40,28,8
+Northgard|25,12,4|40,28,8
+They Are Billions|25,12,4|40,28,8
+Banished|25,12,4|40,28,8
+Graveyard Keeper|25,12,4|40,28,8
+My Time at Portia|25,12,4|40,28,8
+Ooblets|25,12,4|40,28,8
+Spiritfarer|25,12,4|40,28,8
+Moonlighter|25,12,4|40,28,8
+Risk of Rain 2|25,12,4|40,28,8
+Battlefield 4|35,19,8|50,42,8
+Battlefield 1|35,19,8|50,42,8
+Call of Duty: Advanced Warfare|35,19,8|50,42,8
+Titanfall|35,19,8|50,42,8
+Killer Instinct|35,19,8|50,42,8
+Injustice 2|35,19,8|50,42,8
+Mortal Kombat X|35,19,8|50,42,8
+Guilty Gear Strive|35,19,8|50,42,8
+Soulcalibur VI|35,19,8|50,42,8
+The Surge|35,19,8|50,42,8
+Vampyr|35,19,8|50,42,8
+Greedfall|35,19,8|50,42,8
+Kingdom Come: Deliverance|35,19,8|50,42,8
+Pillars of Eternity II|35,19,8|50,42,8
+Divinity: Original Sin 2|35,19,8|50,42,8
+Pathfinder: Wrath of the Righteous|35,19,8|50,42,8
+Disco Elysium|35,19,8|50,42,8
+Wasteland 3|35,19,8|50,42,8
+Total War: Warhammer II|35,19,8|50,42,8
+Jurassic World Evolution|35,19,8|50,42,8
+Football Manager 2024|35,19,8|50,42,8
+Snowrunner|35,19,8|50,42,8
+MudRunner|35,19,8|50,42,8
+American Truck Simulator|35,19,8|50,42,8
+House Flipper|35,19,8|50,42,8
+Car Mechanic Simulator 2021|35,19,8|50,42,8
+PC Building Simulator|35,19,8|50,42,8
+Gas Station Simulator|35,19,8|50,42,8
+Supermarket Simulator|35,19,8|50,42,8
+Schedule I|35,19,8|50,42,8
+R.E.P.O.|35,19,8|50,42,8
+Content Warning|35,19,8|50,42,8
+PEAK|35,19,8|50,42,8
+Pacify|35,19,8|50,42,8
+The Outlast Trials|35,19,8|50,42,8
+Battlefield V|40,30,8|62,50,16
+Call of Duty: Modern Warfare (2019)|40,30,8|62,50,16
+Assetto Corsa Competizione|40,30,8|62,50,16
+Project CARS 3|40,30,8|62,50,16
+Forza Horizon 4|40,30,8|62,50,16
+Shadow Warrior 3|40,30,8|62,50,16
+Mortal Shell|40,30,8|62,50,16
+The Medium|40,30,8|62,50,16
+Greedfall II|40,30,8|62,50,16
+Atlas Fallen|40,30,8|62,50,16
+Psychonauts 2|40,30,8|62,50,16
+Ratchet & Clank: Rift Apart|40,30,8|62,50,16
+Sackboy: A Big Adventure|40,30,8|62,50,16
+Crash Bandicoot 4|40,30,8|62,50,16
+Spyro Reignited Trilogy|40,30,8|62,50,16
+Sonic Frontiers|40,30,8|62,50,16
+Little Nightmares III|40,30,8|62,50,16
+Visage|40,30,8|62,50,16
+Madison|40,30,8|62,50,16
+The Elder Scrolls Online|55,42,12|72,76,16
+Final Fantasy XIV Dawntrail|55,42,12|72,76,16
+Lost Ark|55,42,12|72,76,16
+Black Desert Online|55,42,12|72,76,16
+New World|55,42,12|72,76,16
+Immortals of Aveum|55,42,12|72,76,16
+Banishers: Ghosts of New Eden|55,42,12|72,76,16
+Metaphor: ReFantazio|55,42,12|72,76,16
+Like a Dragon: Infinite Wealth|55,42,12|72,76,16
+Sniper Elite 5|55,42,12|72,76,16
+Robocop: Rogue City|55,42,12|72,76,16
+Still Wakes the Deep|55,42,12|72,76,16
+Nobody Wants to Die|55,42,12|72,76,16
+Test Drive Unlimited Solar Crown|55,42,12|72,76,16
+The Crew Motorfest|55,42,12|72,76,16
+Hellblade II|62,60,16|92,92,16
+Dragon Age: The Veilguard|62,60,16|92,92,16
+Mafia: The Old Country|62,60,16|92,92,16
+Silent Hill f|62,60,16|92,92,16
+Metal Gear Solid Delta|62,60,16|92,92,16`.split("\n").map(line=>{
+  const [name,min,rec]=line.split("|");
+  return {name,min:min.split(",").map(Number),rec:rec.split(",").map(Number)};
+});
+
+// icon:words found in game names. First match wins.
+const ICONS=[
+["🚗","GTA|Mafia|Mad Max"],["🤠","Red Dead"],["🏎️","Forza|Need for Speed|Assetto|BeamNG|Rocket League"],["🚚","Truck"],
+["⚽","FC 2"],["🥊","Tekken|Mortal|Street Fighter|Brawlhalla"],["✈️","Flight"],["🚀","Star Citizen|Starfield|No Man|Star Wars|FTL|Mass Effect|Helldivers"],
+["🧟","Resident|Left 4|Dying|7 Days|Zomboid|Last of Us|Dead by|S.T.A.L.K"],["👻","Phasmo|Silent|Alan Wake|Dead Space|Lethal|Isaac"],
+["⛏️","Minecraft|Terraria|Rock Galactic|Unturned"],["🌲","Rust$|Forest|Valheim|Raft|ARK|Palworld|Enshrouded|Don't Starve|Subnautica"],
+["🔫","Counter|Valorant|Fortnite|Apex|PUBG|Call of|Battlefield|Rainbow|DOOM|Overwatch|Titanfall|Tarkov|Hunt|Hell Let|Ready or|Squad|Finals|Rivals|Paladins|Destiny|Borderlands|Team Fortress|Half-Life|BioShock|Far Cry|Warframe|Remnant|Metal Gear|Tanks|Control"],
+["⚔️","Elden|Witcher|Souls|Sekiro|Lies of|Wukong|God of War|Ghost|Assassin|Skyrim|Oblivion|Diablo|Baldur|Dragon|Kingdom|Avowed|Clair|Monster|Genshin|Wuthering|Devil|Hades|Hollow|Dead Cells|Armored"],
+["🌾","Stardew|Sims|Cult"],["🏗️","Cities|Factorio|Satisfactory|RimWorld|Civilization"],["🃏","Balatro|Slay"],["🧩","Portal|Papers|Breach|It Takes|Zombies"],
+["🦸","Spider|Batman"],["🏴‍☠️","Sea of"],["🐐","Goat"],
+["⚔️","League|Dota|Horizon|Tomb|Indiana"],["🔫","Cyberpunk|Fallout|Vampire|Death Stranding"],["🧩","Roblox|Garry|Celeste|Geometry|Cuphead|Fall Guys|Among|Undertale|osu|Hogwarts"]];
+const icon=name=>(ICONS.find(([,words])=>new RegExp(words,"i").test(name))||["🎮"])[0];
+
+// Original icon tile: a color from the name, a short label and a type emoji.
+function tile(name){
+  const hue=[...name].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
+  const words=name.replace(/[^A-Za-z0-9 .-]/g,"").split(/[ -]+/).filter(w=>w&&!/^(the|of|a|and)$/i.test(w));
+  const label=words.length===1?words[0].slice(0,3):/^[A-Z]{2,4}$/.test(words[0])?words[0]:words.slice(0,3).map(w=>/^\d+$/.test(w)?w:w[0]).join("");
+  // fixed colors for some games: [words in name, light color, dark color]. Add more here.
+  const own=[[/^GTA/,"#4f9a3a","#0f2b0c"],[/^Red Dead/,"#d0161b","#3a0305"]].find(c=>c[0].test(name));
+  const colors=own?`${own[1]},${own[2]}`:`hsl(${hue} 70% 45%),hsl(${(hue+60)%360} 70% 20%)`;
+  // original generated artwork: sky glow, hills that differ per game, emblem and label
+  const seed=[...name].reduce((h,c)=>(h*17+c.charCodeAt(0))%9973,3);
+  const ridge=(base,k)=>"M0 130L0 "+base+[1,2,3,4,5].map(i=>`L${i*48} ${base-((seed*(i+k))%34)}`).join("")+"L240 130Z";
+  const stars=[1,2,3,4,5,6,7,8].map(i=>`<circle cx="${(seed*i*37)%240}" cy="${(seed*i*13)%64}" r="${i%3?0.9:1.6}"/>`).join("");
+  return `<div class="tile" style="background:linear-gradient(160deg,${colors})">
+<svg class="scene" viewBox="0 0 240 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<circle cx="120" cy="55" r="62" fill="#fff" opacity=".07"/><circle cx="120" cy="55" r="44" fill="#fff" opacity=".09"/>
+<g fill="#fff" opacity=".7">${stars}</g><path d="${ridge(105,1)}" fill="#000" opacity=".22"/><path d="${ridge(124,4)}" fill="#000" opacity=".38"/></svg>
+<div class="emblem"><svg viewBox="0 0 24 24" aria-hidden="true">${ART[icon(name)]||ART["🎮"]}</svg></div>
+<b>${label.toUpperCase()}</b></div>`;
+}
+
+// simple original line drawings for each game type
+const P=d=>`<path d="${d}"/>`, C=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`;
+const ART={
+"🎮":P("M7 7h10a5 5 0 0 1 4 8c-1 4-4 3-6 0H9c-2 3-5 4-6 0a5 5 0 0 1 4-8zM8 9v4M6 11h4")+C(16,11,1),
+"🚗":P("M3 16v-4l3-5h12l3 5v4zM3 12h18")+C(7,17,2)+C(17,17,2),
+"🤠":P("M2 15c5 4 15 4 20 0M6 15l2-8 4 2 4-2 2 8"),
+"🏎️":C(12,12,9)+C(12,12,2)+P("M3 11l7 1M21 11l-7 1M12 14v7"),
+"🚚":P("M2 6h12v10H2zM14 9h4l4 4v3h-8")+C(6,17,2)+C(17,17,2),
+"⚽":C(12,12,9)+P("M12 8l4 3-2 4h-4l-2-4zM12 3v5M16 11l5-1M14 15l3 5M10 15l-3 5M8 11l-5-1"),
+"🥊":P("M7 15V7a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v4l-2 4zM8 15h8v5H8z"),
+"✈️":P("M12 2l2 7 8 5v2l-8-2v5l3 2H7l3-2v-5l-8 2v-2l8-5z"),
+"🚀":P("M12 2c5 4 5 10 3 15H9C7 12 7 6 12 2zM8 13l-4 5h5M16 13l4 5h-5M11 20v2M13 20v2")+C(12,9,2),
+"🧟":P("M5 11a7 7 0 0 1 14 0c0 3-2 4-3 5v4H8v-4c-1-1-3-2-3-5zM11 16v4")+C(9,11,1.5)+C(15,11,1.5),
+"👻":P("M5 21V10a7 7 0 0 1 14 0v11l-3-2-2 2-2-2-2 2-2-2z")+C(9,10,1)+C(15,10,1),
+"⛏️":P("M4 9c5-7 11-7 16-2M13 5L4 21"),
+"🌲":P("M12 2l6 8h-3l5 7H4l5-7H6zM12 17v5"),
+"🔫":C(12,12,7)+P("M12 2v6M12 16v6M2 12h6M16 12h6"),
+"⚔️":P("M4 4l12 12M14 18l4-4M16 16l4 4M20 4L8 16M6 14l4 4M8 16l-4 4"),
+"🌾":P("M12 22V8M12 8c0-3 2-5 5-5 0 3-2 5-5 5zM12 14c0-3-2-5-6-5 0 3 2 5 6 5zM12 17c0-3 2-5 6-5 0 3-2 5-6 5z"),
+"🏗️":P("M3 21h18M5 21V9h6v12M11 21V3h8v18M14 7h2M14 11h2M14 15h2M7 13h2"),
+"🃏":P("M5 4h11v17H5zM8 4l11 1-1 13M10.5 9l3 4-3 4-3-4z"),
+"🧩":P("M4 8h5a2.5 2.5 0 1 1 5 0h6v5a2.5 2.5 0 1 0 0 5v3H4z"),
+"🦸":P("M12 2l8 4c0 8-3 13-8 16-5-3-8-8-8-16zM13 7l-4 6h6l-4 5"),
+"🏴‍☠️":P("M5 22V3M5 4h14l-3 4 3 5H5"),
+"🐐":P("M8 9C3 9 3 3 7 3M16 9c5 0 5-6 1-6M8 9h8l-2 11h-4z")
+};
+
+// ROUGH FPS guess. Assumes minimum specs give about 30 FPS on low
+// and recommended specs about 60 FPS on high. Not benchmark data.
+const CAPPED=/^(Elden Ring|Sekiro|Dark Souls III|Genshin Impact|Terraria|Stardew Valley)$/;
+function fps(g,pc){
+  if(pc.some((v,i)=>v<g.min[i]))return null;
+  const cap=CAPPED.test(g.name)?60:240;
+  const scale=+$("res").value||1;
+  // higher resolution mostly costs graphics power, so scale the GPU only
+  const at=[pc[0],pc[1]*Math.pow(scale,1.25),pc[2]];
+  const est=(need,base,room)=>base*Math.min(Math.pow(at[1]/need[1],0.8),room*Math.pow(at[0]/need[0],0.8));
+  const high=est(g.rec,60,1.5), low=Math.max(est(g.min,30,2),high*1.3);
+  const nice=n=>Math.min(cap,Math.max(5,Math.round(n/5)*5));
+  // medium sits between low and high, ultra is about 20% under high
+  return {low:nice(low),medium:nice(Math.sqrt(low*high)),high:nice(high),ultra:nice(high*0.8)};
+}
+
+// approximate install size in GB. Updates change these, so check the store page. Add more here.
+const SIZES={"GTA V": 110, "Red Dead Redemption 2": 150, "Cyberpunk 2077": 70, "Elden Ring": 60, "The Witcher 3": 50, "Minecraft Java": 4, "Valorant": 30, "Counter-Strike 2": 60, "League of Legends": 30, "Dota 2": 60, "Apex Legends": 75, "Overwatch 2": 50, "Rocket League": 25, "Among Us": 1, "Terraria": 1, "Stardew Valley": 1, "Hollow Knight": 9, "Hades": 15, "PUBG": 50, "Rainbow Six Siege": 60, "Forza Horizon 5": 110, "The Sims 4": 50, "Cities: Skylines II": 60, "Hogwarts Legacy": 85, "God of War": 70, "God of War Ragnarok": 190, "Marvel's Spider-Man Remastered": 75, "The Last of Us Part I": 100, "Horizon Zero Dawn": 100, "Resident Evil 4 Remake": 60, "Resident Evil Village": 35, "Baldur's Gate 3": 150, "Starfield": 125, "Fallout 4": 30, "Dark Souls III": 25, "Sekiro": 25, "Lies of P": 50, "Black Myth: Wukong": 130, "Monster Hunter Wilds": 75, "Palworld": 40, "Valheim": 1, "Phasmophobia": 21, "Lethal Company": 1, "Sea of Thieves": 50, "No Man's Sky": 15, "Assassin's Creed Valhalla": 50, "Cuphead": 4, "Celeste": 1, "Undertale": 1, "Portal": 4, "Portal 2": 8, "Half-Life 2": 7, "Left 4 Dead 2": 13, "Vampire Survivors": 1, "Balatro": 1, "Slay the Spire": 1, "Team Fortress 2": 25, "Garry's Mod": 5, "GTA San Andreas": 5, "GTA IV": 22, "BioShock Infinite": 20, "Dead Cells": 2, "RimWorld": 1, "Factorio": 3, "Subnautica": 20, "Civilization V": 8, "Dying Light": 40, "Metal Gear Solid V": 28, "Batman: Arkham Knight": 45, "DOOM (2016)": 55, "Genshin Impact": 100, "Satisfactory": 15, "The Forest": 5, "Raft": 10, "Project Zomboid": 5, "Civilization VI": 20, "It Takes Two": 50, "Far Cry 5": 40, "Control": 42, "Death Stranding": 80, "Devil May Cry 5": 35, "Resident Evil 2 Remake": 26, "Sons of the Forest": 20, "Deep Rock Galactic": 4, "DOOM Eternal": 80, "Dead by Daylight": 50, "Star Wars Jedi: Survivor": 155, "Dead Space Remake": 50, "Armored Core VI": 60, "Tekken 8": 100, "Street Fighter 6": 60, "Helldivers 2": 100, "Diablo IV": 90, "Ghost of Tsushima": 75, "Alan Wake 2": 90, "Kingdom Come: Deliverance II": 100, "S.T.A.L.K.E.R. 2": 160, "Indiana Jones and the Great Circle": 120, "Half-Life": 1, "Hotline Miami": 1, "Limbo": 1, "Inside": 3, "GTA III": 1, "GTA Vice City": 2, "StarCraft II": 30, "Skyrim Special Edition": 12, "Fallout: New Vegas": 10, "Left 4 Dead": 13, "BioShock": 8, "Assassin's Creed Origins": 45, "Assassin's Creed Odyssey": 46, "Watch Dogs 2": 50, "Metro Exodus": 60, "Halo Infinite": 50, "Final Fantasy XV": 100, "Persona 5 Royal": 41, "Nier: Automata": 50, "Cities: Skylines": 4, "Hearthstone": 8, "Marvel's Spider-Man: Miles Morales": 75, "Days Gone": 70, "A Plague Tale: Requiem": 55, "Final Fantasy XVI": 170, "Marvel's Spider-Man 2": 140, "Hollow Knight: Silksong": 8};
+const sizeText=name=>SIZES[name]?`💾 ~${SIZES[name]} GB`:"💾 Size: check store page";
+
+// game name color matches its tile (lighter, so it is readable on the dark background)
+function nameColor(name){
+  if(/^GTA/.test(name))return "#5fdc5a";
+  if(/^Red Dead/.test(name))return "#ff4d52";
+  const hue=[...name].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7); // same hue as the tile
+  return `hsl(${hue} 90% 70%)`;
+}
+
+const $=id=>document.getElementById(id);
+function fill(id,list){
+  list.split(",").forEach(item=>{
+    const [name,score]=item.split(":");
+    $(id).add(new Option(name,score));
+  });
+}
+fill("cpu",CPUS); fill("gpu",GPUS);
+[2,4,6,8,10,12,16,20,24,32,48,64,96,128].forEach(g=>$("ram").add(new Option(g+" GB",g)));
+for(const id of ["cpu","gpu"]){
+  const brand=t=>/^(Laptop )?(Ryzen|Athlon|Phenom|FX-|Threadripper|RX |R5 |R7 |R9 |Radeon|Vega)/.test(t)?"AMD":/^(Laptop )?(i\d|Core|Pentium|Celeron|Intel|Arc )/.test(t)?"Intel":"Nvidia";
+  const all=[...$(id).options].sort((a,b)=>a.text.localeCompare(b.text,undefined,{numeric:true}));
+  for(const b of id==="cpu"?["Intel","AMD"]:["Nvidia","AMD","Intel"]){
+    const group=document.createElement("optgroup"); group.label=b;
+    all.filter(o=>brand(o.text)===b).forEach(o=>group.appendChild(o));
+    $(id).appendChild(group);
+  }
+}
+const pick=(id,name)=>[...$(id).options].find(o=>o.text===name).selected=true;
+pick("cpu","Ryzen 5 3600"); pick("gpu","GTX 1650"); $("ram").value=8;
+
+let filter="all";
+let favs=new Set();
+try{favs=new Set(JSON.parse(localStorage.getItem("favs"))||[])}catch(e){}
+document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{
+  filter=b.dataset.f;
+  document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x===b));
+  render();
+});
+try{
+  const saved=JSON.parse(localStorage.getItem("pc"))||[];
+  ["cpu","gpu","ram"].forEach((id,i)=>{const o=[...$(id).options].find(o=>o.text===saved[i]);if(o)o.selected=true});
+}catch(e){}
+
+// how many more games would run if one part were upgraded
+function advise(pc){
+  const count=x=>GAMES.filter(g=>g.min.every((n,i)=>x[i]>=n)).length, now=count(pc);
+  const tips=[["CPU","cpu",0],["GPU","gpu",1],["RAM","ram",2]].map(([label,id,i])=>{
+    // a sensible next step, not the most expensive part
+    const target=i===2?[16,32,64].find(v=>v>pc[2]):[...new Set((i?GPUS:CPUS).split(",").map(x=>+x.split(":")[1]))].sort((a,b)=>a-b).find(v=>v>=pc[i]*1.5);
+    if(!target)return null;
+    const names=i===2?[target+" GB"]:(i?GPUS:CPUS).split(",").filter(x=>+x.split(":")[1]===target&&!x.startsWith("Laptop")).map(x=>x.split(":")[0]);
+    const next=[...pc]; next[i]=target;
+    return {label,name:names[0]||"a faster "+label,gain:count(next)-now};
+  }).filter(t=>t&&t.gain>0).sort((a,b)=>b.gain-a.gain);
+  $("advice").innerHTML=tips.length?`<ol>${tips.map(t=>`<li><b>${t.label}</b>: something like ${t.name} would run ${t.gain} more game${t.gain>1?"s":""}</li>`).join("")}</ol><small>Check that a part fits your motherboard and power supply before buying. Laptop CPUs and GPUs usually can't be swapped.</small>`:"<p>No single upgrade step would add more games.</p>";
+}
+$("share").onclick=()=>{
+  const q=new URLSearchParams(["cpu","gpu","ram"].map(id=>[id,$(id).selectedOptions[0].text]));
+  const link=location.href.split("#")[0]+"#"+q;
+  const manual=()=>prompt("Copy this link:",link);
+  if(navigator.clipboard)navigator.clipboard.writeText(link).then(()=>$("shared").textContent="Link copied!",manual); else manual();
+};
+// a shared link overrides the saved PC
+{
+  const q=new URLSearchParams(location.hash.slice(1));
+  ["cpu","gpu","ram"].forEach(id=>{const o=[...$(id).options].find(o=>o.text===q.get(id));if(o)o.selected=true});
+}
+
+function render(){
+  const pc=[+$("cpu").value,+$("gpu").value,+$("ram").value];
+  const q=$("search").value.toLowerCase();
+  const meets=need=>need.every((n,i)=>pc[i]>=n);
+  const status=g=>meets(g.rec)?"great":meets(g.min)?"ok":"no";
+  const found=GAMES.filter(g=>g.name.toLowerCase().includes(q));
+  const can=found.filter(g=>status(g)!=="no").length;
+  const shown=found.filter(g=>filter==="all"||(filter==="fav"?favs.has(g.name):status(g)===filter));
+  const heavy=g=>g.rec[0]+g.rec[1]+g.rec[2], mode=$("sort").value;
+  if(mode==="small"||mode==="big")shown.sort((a,b)=>{
+    const x=SIZES[a.name], y=SIZES[b.name]; // unknown sizes go last
+    return !x||!y?!x-!y:mode==="small"?x-y:y-x;
+  });
+  else if(mode)shown.sort((a,b)=>mode==="az"?a.name.localeCompare(b.name):(mode==="easy"?1:-1)*(heavy(a)-heavy(b)));
+  $("games").innerHTML=shown.map(g=>{
+    const st=status(g), text={great:"✅ Runs great",ok:"⚠️ Runs on low",no:"❌ Below minimum"}[st];
+    const weak=["CPU","GPU","RAM"].filter((_,i)=>pc[i]<g.min[i]);
+    return `<div class="card ${st}" tabindex="0" data-i="${GAMES.indexOf(g)}"><button class="star" aria-label="Favorite" aria-pressed="${favs.has(g.name)}">${favs.has(g.name)?"★":"☆"}</button>${tile(g.name)}<h3 style="color:${nameColor(g.name)}">${g.name}</h3>${text}<div class="size">${sizeText(g.name)}</div><div class="fps">${fps(g,pc)?`~${fps(g,pc)[$("quality").value]} FPS on ${$("quality").value}`:"FPS: below 30 or won't run"}</div>${weak.length?`<small>Upgrade: ${weak.join(", ")}</small>`:""}</div>`;
+  }).join("");
+  $("summary").textContent=found.length?`Your PC can run ${can} of ${found.length} games. Showing ${shown.length}.`:"No games found.";
+  advise(pc);
+  $("fill").style.width=(found.length?can/found.length*100:0)+"%";
+  try{localStorage.setItem("pc",JSON.stringify(["cpu","gpu","ram"].map(id=>$(id).selectedOptions[0].text)))}catch(e){}
+}
+function details(card){
+  const g=GAMES[card.dataset.i], pc=[+$("cpu").value,+$("gpu").value,+$("ram").value];
+  const rows=["CPU","GPU","RAM"].map((part,i)=>{
+    const mark=pc[i]>=g.rec[i]?"✅ Great":pc[i]>=g.min[i]?"⚠️ OK on low":"❌ Too weak";
+    const unit=i===2?" GB":"";
+    return `<tr><th>${part}</th><td>${pc[i]}${unit}</td><td>${g.min[i]}${unit}</td><td>${g.rec[i]}${unit}</td><td>${mark}</td></tr>`;
+  }).join("");
+  $("body").innerHTML=`<h2 style="color:${nameColor(g.name)}">${g.name}</h2><p>${sizeText(g.name)}</p><table><tr><th>Part</th><th>Yours</th><th>Min</th><th>Best</th><th></th></tr>${rows}</table>${fps(g,pc)?`<p><b>Estimated FPS at ${$("res").selectedOptions[0].text}</b><br>${["low","medium","high","ultra"].map(q=>{const line=`${q[0].toUpperCase()+q.slice(1)} settings: ~${fps(g,pc)[q]}`;return q===$("quality").value?`<b>👉 ${line}</b>`:line}).join("<br>")}</p>`:"<p>No FPS estimate: your PC is below the minimum.</p>"}<p><small>FPS is a rough guess, not a test. CPU and GPU numbers are rough scores.</small></p>`;
+  $("info").showModal();
+}
+$("games").onclick=e=>{
+  const c=e.target.closest(".card"); if(!c)return;
+  if(!e.target.closest(".star"))return details(c);
+  const name=GAMES[c.dataset.i].name;
+  favs.has(name)?favs.delete(name):favs.add(name);
+  try{localStorage.setItem("favs",JSON.stringify([...favs]))}catch(err){}
+  render();
+};
+$("games").onkeydown=e=>{if(e.target.classList.contains("card")&&e.key==="Enter"&&e.target.dataset.i)details(e.target)};
+// type-to-search box above each parts list
+for(const [id,hint] of [["cpu","Type to search, e.g. 5600"],["gpu","Type to search, e.g. 3060"],["ram","Type to search, e.g. 16"]]){
+  const list=$(id), original=[...list.children].map(c=>({node:c,kids:[...c.children]}));
+  const all=[...list.options];
+  const box=document.createElement("input");
+  box.type="search"; box.placeholder=hint; box.id=id+"Search"; box.setAttribute("aria-label","Search "+id.toUpperCase());
+  list.before(box);
+  const note=document.createElement("small"); list.after(note);
+  const clean=t=>t.toLowerCase().replace(/[^a-z0-9]/g,"");
+  box.addEventListener("input",()=>{
+    const words=box.value.split(/\s+/).map(clean).filter(Boolean);
+    // prefer the exact phrase, so "ryzen 7" doesn't match "Ryzen 5 5700"
+    const phrase=o=>clean(o.text).includes(words.join(""));
+    const hit=all.some(phrase)?phrase:o=>words.every(w=>clean(o.text).includes(w));
+    const current=list.selectedOptions[0];
+    const found=all.filter(hit);
+    // keep the current part if nothing matches
+    const keep=o=>found.length?hit(o):o===current;
+    list.textContent="";
+    for(const {node,kids} of original){
+      if(node.tagName==="OPTGROUP"){
+        node.textContent=""; kids.filter(keep).forEach(o=>node.appendChild(o));
+        if(node.children.length)list.appendChild(node);
+      }else if(keep(node))list.appendChild(node);
+    }
+    const exact=found.find(o=>clean(o.text)===words.join(""));
+    // best guess: desktop part ending in what was typed, e.g. "5600" picks Ryzen 5 5600
+    const rank=o=>(o.text.startsWith("Laptop")?2:0)+(clean(o.text).endsWith(words.join(""))?0:1);
+    const best=[...found].sort((x,y)=>rank(x)-rank(y))[0];
+    const pickNow=!words.length?current:exact||best||current;
+    pickNow.selected=true;
+    note.textContent=!words.length?"":found.length?found.length+" match"+(found.length>1?"es":""):"No match, keeping your last pick";
+    render();
+  });
+}
+
+["cpu","gpu","ram","search","sort","res","quality"].forEach(id=>$(id).addEventListener("input",render));
+render();
+</script>
+</body>
+</html>
